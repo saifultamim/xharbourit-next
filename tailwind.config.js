@@ -1,0 +1,98 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./features/**/*.{js,ts,jsx,tsx,mdx}",
+    "./utils/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      boxShadow: {
+        custom: "0px 4px 4px 0px #00000040",
+      },
+      backgroundImage: {
+        "course-gradient": "linear-gradient(to top, #0088CF, #1C2A39 )",
+      },
+      colors: {
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        primary: "#0088CF",
+        secondary: "#262262",
+        oceanBlue: "#0F75BC",
+        richBlue: "#0088CF",
+        navyBlue: "#06005D",
+        lightSilver: "#D9D9D9",
+        quartz: "#4C4C4C",
+        royalBlue: "#2457C5",
+        lightGray: "#F6F6F6",
+        cadmiumGreen: "#046938",
+        darkCharcoal: "#333333",
+        neutralGray: "#323131",
+        cultured: "#F8F8F8",
+        cinnabar: "#e74d2e77",
+        greenBlue: "#0860AC",
+        black: "#000000",
+        tsBlack: "#000000b5",
+        semiBlack: "#00000040",
+      },
+      fontSize: {
+        tiny: "7px",
+        caption: "9px",
+        footnote: "12px",
+        label: "13px",
+        body: "14px",
+        paragraph: "15px",
+        subtitle: "16px",
+        title: "20px",
+        display: "35px",
+        hero: "64px",
+      },
+      lineHeight: {
+        tightest: "6px",
+        "leading-tight": "10px",
+        title: "45px",
+        hero: "80px",
+      },
+      borderRadius: {
+        "rounded-thin": "8px",
+        "rounded-soft": "10px",
+        "rounded-card": "15px",
+        "rounded-panel": "20px",
+        "rounded-large": "21px",
+        "rounded-pill": "27px",
+      },
+      spacing: {
+        nano: "2px",
+        tight: "13px",
+        regular: "16px",
+        wide: "28px",
+        loose: "38px",
+      },
+      inset: {
+        "inset-xxs": "2px",
+        "inset-xs": "13px",
+        "inset-sm": "16px",
+        "inset-md": "28px",
+        "inset-lg": "38px",
+      },
+      height: {
+        "height-hairline": "0.5px",
+        "height-fullscreen": "730px",
+      },
+      minHeight: {
+        "min-card": "300px",
+        "min-section": "400px",
+      },
+      borderWidth: {
+        "border-hairline": "0.5px",
+        "border-none": "0px",
+      },
+      margin: {
+        "margin-xxs": "2px",
+      },
+    },
+  },
+  plugins: [],
+};

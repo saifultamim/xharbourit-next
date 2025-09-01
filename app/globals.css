@@ -1,0 +1,125 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #ffffff;
+    --foreground: #0a0a0a;
+  }
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+.montserrat {
+  font-family: "Montserrat", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.perspective {
+  perspective: 1000px;
+}
+
+.transform-style {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.text-stroke {
+  color: white;
+  -webkit-text-stroke-color: red;
+}
+.course-section {
+  @apply mt-6 md:mt-12 lg:mt-24;
+}
+.hqVideo-section {
+  @apply mt-9 md:mt-12 md:gap-8 lg:mt-24 lg:gap-20;
+}
+.promoBanner-section {
+  @apply py-6 md:py-12 lg:py-16 mt-9 md:mt-16 lg:mt-24;
+}
+.whyUs-section {
+  @apply mt-9 md:mt-16 lg:mt-28 gap-3 md:gap-5 md:px-16;
+}
+.events-section {
+  @apply mt-9 md:mt-16 lg:mt-28;
+}
+.successStory-section {
+  @apply mt-9 md:mt-16 lg:mt-36;
+}
+.instructor-section {
+  @apply mt-9 md:mt-16 lg:mt-36 mb-5 md:mb-10 lg:mb-16;
+}
+.gallery-section {
+  @apply mt-9 md:mt-16 lg:mt-24;
+}
+.about-Hero-section {
+  @apply px-4 lg:px-0 mt-20 md:mt-28 lg:mt-44;
+}
+.about-company {
+  @apply -mt-4 md:mt-12 lg:mt-28;
+}
+.courses-section {
+  @apply mt-20 md:mt-28 lg:mt-40;
+}
+.specific-course {
+  @apply mt-20 md:mt-28 lg:mt-52 mb-10 md:mb-20 lg:mb-20;
+}
+.events {
+  @apply mt-16 md:mt-28 lg:mt-40 mb-10 md:mb-20 lg:mb-24;
+}
+.career-section {
+  @apply mt-16 md:mt-28 lg:mt-40 mb-10 md:mb-20 lg:mb-32;
+}
+.login-section {
+  @apply mt-20 md:mt-28 lg:mt-60 mb-10 md:mb-20 lg:mb-32;
+}
+.shadow-btn {
+  @apply shadow-gray-600 shadow-[0_3px_6px_-1px_rgba(0,0,0,0.1)];
+}
+.shadow-section {
+  @apply shadow-gray-400 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)];
+}
+.registration-section {
+  @apply bg-gray-50 min-h-screen pt-40  px-6 
+}
+.slick-track {
+  display: flex !important;
+  align-items: stretch;
+  height: auto !important;
+}
+.registration-section {
+  @apply mt-12 md:mt-28 lg:mt-40 mb-10 md:mb-20 lg:mb-24 pt-5 pb-10;
+}
+
+.login-input {
+  @apply border border-gray-300 focus:border-blue-500 px-4 py-2 rounded-sm focus:outline-none block w-full mt-2;
+}
+.btn {
+  @apply bg-transparent text-[#000000b5] text-lg  leading-normal pt-2 pb-1  border-2 border-primary  font-medium transition duration-150 ease-out hover:ease-in hover:bg-primary hover:text-white;
+}

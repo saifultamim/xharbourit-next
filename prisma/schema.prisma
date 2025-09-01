@@ -1,0 +1,1884 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model accounting {
+  id        Int      @id @default(autoincrement())
+  bizid     Int
+  xemp      String   @db.VarChar(200)
+  xtxntime  DateTime @default(now()) @db.Timestamp(0)
+  xdate     DateTime @default(now()) @db.Timestamp(0)
+  xqty      Int?
+  xrate     Float?
+  xbaltype  String   @default("") @db.VarChar(200)
+  xtemptxn  String   @default("") @db.VarChar(200)
+  xoptxn    String   @default("") @db.VarChar(200)
+  xamount   Float    @default(0)
+  xdoctype  String   @default("Balance Purchase") @db.VarChar(200)
+  xremarks  String   @default("") @db.VarChar(250)
+  xusername String   @default("") @db.VarChar(200)
+  xtxnid    Int?
+
+  @@index([bizid, xusername, xdate], map: "index_bizid_username_xdate")
+  @@index([bizid, xtxnid], map: "index_bizid_xtxnid")
+}
+
+model batch {
+  xbatch                  Int                       @id @default(autoincrement())
+  bizid                   Int
+  ztime                   DateTime                  @default(now()) @db.Timestamp(0)
+  zemail                  String                    @default("System") @db.VarChar(100)
+  zutime                  DateTime?                 @db.DateTime(0)
+  xemail                  String?                   @db.VarChar(100)
+  xbatchname              String                    @db.VarChar(200)
+  xitemcode               String                    @db.VarChar(50)
+  xteacher                Int
+  xcapacity               Int
+  xmarketplace_video      String                    @default("Inactive") @db.VarChar(10)
+  zactive                 Int                       @default(1) @db.TinyInt
+  eduteacher              eduteacher                @relation(fields: [xteacher], references: [xteacher], onUpdate: Restrict, map: "fk_eduteacher_table")
+  seitem                  seitem                    @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_table")
+  batch_assign            batch_assign[]
+  class_schedule          class_schedule[]
+  classdet                classdet[]
+  eduexammst              eduexammst[]
+  exam_results            exam_results[]
+  extra_class_video       extra_class_video[]
+  homework_questions      homework_questions[]
+  homework_submit         homework_submit[]
+  notice                  notice[]
+  student_recorded_videos student_recorded_videos[]
+  stusms                  stusms[]
+  support_question        support_question[]
+  certificate             certificate_request[]
+
+  @@index([bizid], map: "bizid")
+  @@index([bizid, xitemcode], map: "fk_seitem_table")
+  @@index([xitemcode], map: "xitemcode")
+  @@index([xteacher], map: "xteacher")
+}
+
+model batch_assign {
+  xsl        Int                  @id @default(autoincrement())
+  ztime      DateTime             @default(now()) @db.Timestamp(0)
+  zemail     String               @db.VarChar(100)
+  xemail     String?              @db.VarChar(100)
+  zutime     DateTime?            @db.DateTime(0)
+  bizid      Int
+  xdate      DateTime             @db.Date
+  xbatch     Int
+  xstudent   Int
+  xitemcode  String               @db.VarChar(50)
+  xstatus    batch_assign_xstatus @default(ACTIVE)
+  batch      batch                @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_batch_assign")
+  edustudent edustudent           @relation(fields: [xstudent], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_batch_assign")
+  seitem     seitem               @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_batch_assign")
+
+  @@unique([bizid, xbatch, xstudent, xitemcode], map: "bizid")
+  @@index([xstudent], map: "fk_edustudent_batch_assign")
+  @@index([bizid, xitemcode], map: "fk_seitem_batch_assign")
+  @@index([xbatch], map: "fk_batch_batch_assign")
+}
+
+model certificate_request {
+  xsl             Int      @id @default(autoincrement())
+  ztime           DateTime @default(now()) @db.Timestamp(0)
+  zemail          String   @db.VarChar(100)
+  bizid           Int
+  date            DateTime @db.Date
+  xstudent        Int
+  xitemcode       String   @db.VarChar(50)
+  xbatch          Int
+  xlesson         Int
+  student_name    String   @db.VarChar(100)
+  fathers_name    String   @db.VarChar(100)
+  mothers_name    String   @db.VarChar(100)
+  mobile          String   @db.VarChar(15)
+  email           String   @db.VarChar(150)
+  receive_by      String   @db.VarChar(100)
+  receive_address String   @db.VarChar(500)
+  comment         String?  @db.VarChar(500)
+  status          String   @default("Pending") @db.VarChar(20)
+  batches         batch?   @relation(fields: [xbatch], references: [xbatch])
+  courses         seitem?  @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode])
+
+  @@index([xstudent, xitemcode, xbatch, xlesson], map: "xstudent")
+}
+
+model class_schedule {
+  xsl          Int       @id @default(autoincrement())
+  bizid        Int
+  zemail       String    @db.VarChar(100)
+  ztime        DateTime  @default(now()) @db.Timestamp(0)
+  xemail       String?   @db.VarChar(100)
+  zutime       DateTime? @db.DateTime(0)
+  xdate        DateTime  @db.Date
+  xitemcode    String    @db.VarChar(20)
+  xbatch       Int
+  xdescription String    @db.VarChar(5000)
+  zactive      Int       @default(1)
+  batch        batch     @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_class_schedule")
+  seitem       seitem    @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_class_schedule")
+
+  @@index([bizid], map: "bizid")
+  @@index([xbatch], map: "fk_batch_class_schedule")
+  @@index([bizid, xitemcode], map: "fk_seitem_class_schedule")
+  @@index([xitemcode, xbatch], map: "xitemcode")
+}
+
+model classdet {
+  xclass       Int             @unique(map: "xclass") @default(autoincrement())
+  bizid        Int
+  zemail       String          @db.VarChar(100)
+  ztime        DateTime        @db.DateTime(0)
+  xemail       String?         @db.VarChar(100)
+  zutime       DateTime?       @db.DateTime(0)
+  xbatch       Int
+  xitemcode    String          @db.VarChar(20)
+  xvenue       String          @db.VarChar(50)
+  xlesson      Int?
+  xstartdate   DateTime        @db.Date
+  xstarttime   DateTime        @db.Time(0)
+  xenddate     DateTime        @db.Date
+  xendtime     DateTime        @db.Time(0)
+  xclasslink   String?         @db.VarChar(500)
+  xjoinlink    String?         @db.VarChar(500)
+  xhostid      String?         @db.VarChar(100)
+  xmeetingid   String?         @db.VarChar(100)
+  xduration    String          @db.VarChar(50)
+  xmeetingpass String          @db.VarChar(100)
+  xmeetinguser String          @db.VarChar(100)
+  xpresent     Int             @default(0)
+  xabsent      Int             @default(0)
+  xprocess     Int             @default(0)
+  attendance   eduattendance[]
+  batch        batch           @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_classdet")
+  lesson       lesson?         @relation(fields: [xlesson], references: [xlesson], onDelete: Restrict, onUpdate: Restrict, map: "fk_lesson_classdet")
+  seitem       seitem          @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_classdet")
+
+  @@index([bizid, xbatch, xitemcode, xlesson], map: "bizid")
+  @@index([xbatch], map: "fk_batch_classdet")
+  @@index([xlesson], map: "fk_lesson_classdet")
+  @@index([bizid, xitemcode], map: "fk_seitem_classdet")
+}
+
+model course_contents {
+  xsl               Int     @id @default(autoincrement())
+  bizid             Int
+  xitemcode         String  @db.VarChar(20)
+  course_content    String? @db.LongText
+  course_curriculum String? @db.LongText
+  course_project    String? @db.LongText
+  class_details     String? @db.MediumText
+  course_video      String? @db.VarChar(255)
+  course_trainer    String? @db.VarChar(100)
+  seitem            seitem  @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_course_contents")
+
+  @@unique([bizid, xitemcode], map: "unique_bizid_itemcode")
+}
+
+model eduattendance {
+  xsl         Int      @id @default(autoincrement())
+  ztime       DateTime @default(now()) @db.Timestamp(0)
+  bizid       Int
+  xdate       DateTime @db.Date
+  xstudent    Int
+  xclass      Int
+  xitemcode   String   @db.VarChar(50)
+  xbatch      Int
+  xlessonno   Int
+  xlessonname String   @db.VarChar(250)
+  xplatform   String   @default("Web") @db.VarChar(10)
+  xflag       Int      @default(1)
+  class       classdet @relation(fields: [xclass], references: [xclass])
+
+  @@unique([bizid, xstudent, xclass], map: "bizid")
+  @@index([xbatch], map: "fk_batch_eduattendance")
+  @@index([xstudent], map: "fk_edustudent_eduattendance")
+  @@index([bizid, xitemcode], map: "fk_seitem_eduattendance")
+  @@index([xitemcode, xbatch], map: "xitemcode")
+}
+
+model eduexammst {
+  xexammstsl   Int                @id @default(autoincrement())
+  ztime        DateTime           @default(now()) @db.Timestamp(0)
+  zutime       DateTime?          @db.DateTime(0)
+  zemail       String?            @db.VarChar(100)
+  xemail       String?            @db.VarChar(100)
+  bizid        Int
+  xset         String             @db.VarChar(100)
+  xbatch       Int
+  xitemcode    String             @db.VarChar(20)
+  xlessonno    Int
+  passmark     Int?
+  xdate        DateTime           @db.Date
+  xstarttime   DateTime           @db.Time(0)
+  xenddate     DateTime           @db.Date
+  xendtime     DateTime           @db.Time(0)
+  examtype     String             @default("Regular") @db.VarChar(100)
+  zactive      eduexammst_zactive
+  batch        batch              @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_eduexammst")
+  lesson       lesson             @relation(fields: [xlessonno], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_eduexammst")
+  seitem       seitem             @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_eduexammst")
+  exam_results exam_results[]
+
+  @@index([bizid, xset, xbatch, xitemcode], map: "bizid")
+  @@index([bizid, xset, xbatch, xitemcode], map: "bizid_2")
+  @@index([xbatch], map: "fk_batch_eduexammst")
+  @@index([bizid, xitemcode], map: "fk_seitem_eduexammst")
+  @@index([xlessonno], map: "xlessonno")
+}
+
+model edustudent {
+  xstudent                Int                       @id @default(autoincrement())
+  ztime                   DateTime?                 @default(now()) @db.Timestamp(0)
+  zutime                  DateTime?                 @default(now()) @db.Timestamp(0)
+  xemail                  String?                   @db.VarChar(250)
+  bizid                   Int
+  xstuname                String                    @db.VarChar(250)
+  xdob                    DateTime?                 @default(now()) @db.DateTime(0)
+  xstuemail               String                    @db.VarChar(250)
+  xmobile                 String                    @db.VarChar(30)
+  xaddress                String                    @db.VarChar(250)
+  xfname                  String?                   @db.VarChar(100)
+  xfmobile                String?                   @db.VarChar(30)
+  xrefno                  String?                   @db.VarChar(100)
+  xnid                    String?                   @db.VarChar(50)
+  xthana                  String?                   @db.VarChar(150)
+  xdistrict               String?                   @db.VarChar(50)
+  xguardian               String?                   @db.VarChar(250)
+  xgurdianmobile          String?                   @db.VarChar(30)
+  xcountry                String?                   @db.VarChar(100)
+  xcity                   String?                   @db.VarChar(100)
+  xsex                    String                    @db.VarChar(10)
+  xagreed                 Int?                      @default(1)
+  xpassword               String?                   @db.VarChar(300)
+  xotptime                DateTime?                 @default(now()) @db.DateTime(0)
+  xotp                    String?                   @db.VarChar(20)
+  xecomsl                 Int?                      @default(0)
+  xotpsend                Int?                      @default(0)
+  xverified               Int?                      @default(0)
+  zactive                 Int?                      @default(1)
+  xcustype                String?                   @db.VarChar(50)
+  batch_assign            batch_assign[]
+  exam_results            exam_results[]
+  homework_submit         homework_submit[]
+  support_question        support_question[]
+  sales                   salesdt[]
+  support_post            support_post[]
+  support_live_join       support_live_join[]
+  quiz_results            quiz_results[]
+  student_recorded_videos student_recorded_videos[]
+
+  @@unique([bizid, xmobile], map: "unq_bizid_xmobile")
+  @@index([xecomsl], map: "indx_xecomsl")
+}
+
+model block_list_ip {
+  xsl    Int      @id @default(autoincrement())
+  ztime  DateTime
+  zemail String?
+  xip    String
+
+  @@index([xip], map: "xip")
+}
+
+model eduteacher {
+  xteacher     Int            @unique(map: "xteacher") @default(autoincrement())
+  ztime        DateTime       @default(now()) @db.Timestamp(0)
+  zemail       String         @default("System") @db.VarChar(100)
+  bizid        Int            @default(100)
+  zutime       DateTime?      @db.DateTime(0)
+  xteachername String         @db.VarChar(100)
+  xpassword    String         @default("1fa960236a09c331615f60afabd0e7e7ffa3f7d508e520d06ea566490c418c67") @db.VarChar(260)
+  xaddress     String         @db.VarChar(250)
+  xeducation   String?        @db.VarChar(1000)
+  xmobile      String         @db.VarChar(30)
+  xemailaddr   String         @db.VarChar(250)
+  xexpartarea  String?        @db.VarChar(1000)
+  xweb         String?        @db.VarChar(250)
+  xowndesc     String?        @db.VarChar(5000)
+  xexperience  String?        @db.VarChar(5000)
+  zactive      Int            @default(1) @db.UnsignedTinyInt
+  category     String?        @db.VarChar(30)
+  xsortindex   Int            @default(100)
+  xverified    Int            @default(0)
+  xotp         String?        @db.VarChar(30)
+  xotptime     DateTime?      @db.DateTime(0)
+  xstatus      String         @default("Applied") @db.VarChar(30)
+  ximage       String?        @db.VarChar(255)
+  batch        batch[]
+  support_live support_live[]
+
+  @@id([bizid, xmobile])
+  @@index([xstatus], map: "xstatus")
+}
+
+model emp {
+  xempid        Int             @id @default(autoincrement())
+  ztime         DateTime?       @default(now()) @db.Timestamp(0)
+  bizid         Int
+  xusername     String          @db.VarChar(100)
+  xemp          String          @db.VarChar(100)
+  xpassword     String          @db.VarChar(256)
+  xfullname     String          @db.VarChar(250)
+  xdesig        String          @db.VarChar(100)
+  xlevel        Int?
+  xorg          String          @db.VarChar(250)
+  xbranch       String          @db.VarChar(250)
+  xmobile       String          @db.VarChar(45)
+  xemail        String?         @db.VarChar(150)
+  xempadd1      String          @db.VarChar(250)
+  xempadd2      String?         @db.VarChar(250)
+  xcountry      String?         @db.VarChar(45)
+  xstate        String?         @db.VarChar(100)
+  xcity         String?         @db.VarChar(100)
+  xlic          String?         @db.VarChar(64)
+  xlicused      String?         @db.VarChar(64)
+  zactive       Int             @default(1)
+  xid           Int
+  xsbemp1       String?         @db.VarChar(100)
+  xsbemppct1    Decimal?        @default(0.00) @db.Decimal(5, 2)
+  xsbemp2       String?         @db.VarChar(100)
+  xsbemppct2    Decimal?        @default(0.00) @db.Decimal(5, 2)
+  xsbemp3       String?         @db.VarChar(100)
+  xsbemppct3    Decimal?        @default(0.00) @db.Decimal(5, 2)
+  xsbemp4       String?         @db.VarChar(100)
+  xsbemppct4    Decimal?        @default(0.00) @db.Decimal(5, 2)
+  xsbemp5       String?         @db.VarChar(100)
+  xsbemppct5    Decimal?        @default(0.00) @db.Decimal(5, 2)
+  xupemp        String?         @db.VarChar(100)
+  xupempname    String?         @db.VarChar(250)
+  xupempdesig   String?         @db.VarChar(100)
+  xupemplevel   Int?
+  xempbal       Float           @default(0)
+  emp_placement emp_placement[]
+
+  @@unique([bizid, xemp], map: "unq_bizid_xemp")
+  @@unique([bizid, xid], map: "unq_bizid_xid")
+  @@index([bizid], map: "indx_bizid")
+  @@index([bizid, xmobile], map: "indx_bizid_mobile")
+}
+
+model emp_placement {
+  xplacementid  Int       @id @default(autoincrement())
+  ztime         DateTime? @default(now()) @db.Timestamp(0)
+  bizid         Int
+  xusername     String    @db.VarChar(100)
+  xempid        Int
+  xemp          String    @db.VarChar(100)
+  xfullname     String    @db.VarChar(250)
+  xdesig        String    @db.VarChar(25)
+  xlevel        Int
+  xupemp        String?   @db.VarChar(100)
+  xupdesig      String?   @db.VarChar(100)
+  xupmobile     String?   @db.VarChar(45)
+  xsuper0       Int?
+  xsuper1       Int?
+  xsuper2       Int?
+  xsuper3       Int?
+  xsuper4       Int?
+  xsuper5       Int?
+  xsuper6       Int?
+  xsuper7       Int?
+  xsuper8       Int?
+  xsuper9       Int?
+  xchildemp     String?
+  xorg          String    @db.VarChar(250)
+  xbranch       String    @db.VarChar(250)
+  xplacementadd String    @db.VarChar(250)
+  xcountry      String?   @db.VarChar(45)
+  xstate        String?   @db.VarChar(100)
+  xcity         String?   @db.VarChar(100)
+  zactive       Int       @default(1)
+  xmobile       String?   @db.VarChar(45)
+  emp           emp       @relation(fields: [xempid], references: [xempid])
+
+  @@index([xempid], map: "emp_placement_xempid_fkey")
+  @@index([bizid, xsuper0], map: "index_bizid_super0")
+  @@index([bizid, xsuper1], map: "index_bizid_super1")
+  @@index([bizid, xsuper2], map: "index_bizid_super2")
+  @@index([bizid, xsuper3], map: "index_bizid_super3")
+  @@index([bizid, xsuper4], map: "index_bizid_super4")
+  @@index([bizid, xsuper5], map: "index_bizid_super5")
+  @@index([bizid, xsuper6], map: "index_bizid_super6")
+  @@index([bizid, xemp, zactive], map: "indx_bizid_xemp_zactive")
+}
+
+model empdesig {
+  xdesigid  Int       @id @default(autoincrement())
+  bizid     Int
+  ztime     DateTime? @default(now()) @db.Timestamp(0)
+  xusername String    @db.VarChar(100)
+  xdesig    String    @unique(map: "unq_bizid_desig") @db.VarChar(100)
+  xlevel    Int
+  xrem      String?   @db.VarChar(250)
+  xbasic    Decimal?  @default(0.000000) @db.Decimal(10, 6)
+  xhr       Decimal?  @default(0.000000) @db.Decimal(10, 6)
+  xmedical  Decimal?  @default(0.000000) @db.Decimal(10, 6)
+  xconvence Decimal?  @default(0.000000) @db.Decimal(10, 6)
+  xachpct   Decimal?  @default(0.000000) @db.Decimal(10, 6)
+
+  @@unique([bizid, xdesig], map: "unq_bizid_xdesig")
+  @@unique([bizid, xlevel], map: "unq_bizid_xlevel")
+}
+
+model esaldt {
+  xsl          Int      @id @default(autoincrement())
+  xtxntime     DateTime @default(now()) @db.Timestamp(0)
+  xdate        DateTime @default(now()) @db.DateTime(0)
+  bizid        Int
+  xyear        Int
+  xper         Int
+  xprocessedby String   @db.VarChar(200)
+  xstatus      String   @db.VarChar(45)
+  xdoctype     String   @db.VarChar(45)
+  xempid       Int
+  xemp         String   @db.VarChar(20)
+  xempname     String   @db.VarChar(250)
+  xdesig       String   @db.VarChar(100)
+  xsoldqty     Float?
+  xsoldamt     Float?
+  xsellid      String   @db.VarChar(5000)
+  xsalamt      Float
+  xsbid        String   @db.VarChar(1250)
+  xsbamt       Float
+  xroyaltyamt  Float?
+  xtpcamt      Float?
+  xamt0        Float?
+  xamt3        Float?
+  xamt4        Float?
+  xamt5        Float?
+  xtax         Float?
+
+  @@unique([bizid, xemp, xyear, xper], map: "unq_bizid_emp_year_per")
+  @@index([bizid, xyear], map: "indx_bizid_year")
+  @@index([bizid, xyear, xper], map: "indx_bizid_year_per")
+}
+
+model esalmst {
+  xsl          Int      @id @default(autoincrement())
+  xtxntime     DateTime @default(now()) @db.Timestamp(0)
+  xdate        DateTime @default(now()) @db.DateTime(0)
+  bizid        Int
+  xyear        Int
+  xper         Int
+  xprocessedby String   @db.VarChar(200)
+  xstatus      String   @db.VarChar(45)
+
+  @@index([bizid, xyear], map: "indx_bizid_year")
+  @@index([bizid, xyear, xper], map: "indx_bizid_year_per")
+}
+
+model exam_results {
+  id                Int         @id @default(autoincrement())
+  bizid             Int
+  date              DateTime    @default(now()) @db.Timestamp(0)
+  quescode          String?     @db.VarChar(211)
+  exam_id           Int?
+  ques_id           String?     @db.LongText
+  given_ans         String?     @db.LongText
+  result            String?     @db.LongText
+  xcus              Int
+  xbatch            Int
+  xitemcode         String      @db.VarChar(50)
+  xlessonno         Int
+  xset              String      @db.VarChar(11)
+  submit_time       String      @db.VarChar(200)
+  total_exam_mark   Int         @default(0)
+  total_correct_ans Int?
+  marks             Int
+  pass_status       String?     @db.VarChar(100)
+  examtype          String      @default("Regular") @db.VarChar(100)
+  status            Int?        @db.TinyInt
+  exam_status       Int         @default(1)
+  batch             batch       @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_exam_results")
+  eduexammst        eduexammst? @relation(fields: [exam_id], references: [xexammstsl], onDelete: Restrict, onUpdate: Restrict, map: "fk_eduexammst_exam_results")
+  edustudent        edustudent  @relation(fields: [xcus], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_exam_results")
+  lesson            lesson      @relation(fields: [xlessonno], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_exam_results")
+  seitem            seitem      @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_exam_results")
+
+  @@unique([exam_id, xcus, bizid], map: "exam_id")
+  @@index([xcus], map: "fk_edustudent_exam_results")
+  @@index([xlessonno], map: "fk_lesson_exam_results")
+  @@index([bizid, xitemcode], map: "fk_seitem_exam_results")
+  @@index([xbatch, xitemcode, xlessonno], map: "xbatch")
+}
+
+model examquestions {
+  xexamquessl    Int                   @id @default(autoincrement())
+  quescode       String                @db.VarChar(200)
+  ztime          DateTime              @default(now()) @db.Timestamp(0)
+  bizid          Int
+  zemail         String                @db.VarChar(100)
+  xemail         String?               @db.VarChar(100)
+  xitemcode      String                @db.VarChar(20)
+  xlessonno      Int
+  xquestiontitle String                @db.MediumText
+  xoption        String                @db.LongText
+  qmark          Int                   @default(0)
+  xans           Int                   @db.TinyInt
+  xset           String                @db.VarChar(100)
+  zactive        examquestions_zactive
+  lesson         lesson?               @relation(fields: [xlessonno], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_examquestions")
+  seitem         seitem?               @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_examquestions")
+
+  @@index([bizid, xitemcode, xlessonno], map: "bizid")
+  @@index([xlessonno], map: "fk_lesson_examquestions")
+}
+
+model expense {
+  id        Int      @id @default(autoincrement())
+  bizid     Int
+  xsup      String?  @db.VarChar(20)
+  xsupname  String?  @db.VarChar(200)
+  xemp      String?  @db.VarChar(20)
+  xempname  String?  @db.VarChar(200)
+  xtxntime  DateTime @default(now()) @db.Timestamp(0)
+  xdate     DateTime @default(now()) @db.Timestamp(0)
+  xtemptxn  String?  @default("") @db.VarChar(45)
+  xamount   Float    @default(0)
+  xdoctype  String   @default("Balance Purchase") @db.VarChar(45)
+  xremarks  String?  @default("") @db.VarChar(500)
+  xusername String   @default("") @db.VarChar(200)
+
+  @@index([bizid, xdoctype], map: "index_bizid_doctype")
+  @@index([bizid, xdate], map: "index_bizid_xdate")
+}
+
+model extra_class_video {
+  xsl                 Int                       @id @default(autoincrement())
+  ztime               DateTime                  @default(now()) @db.Timestamp(0)
+  zemail              String                    @db.VarChar(150)
+  bizid               Int
+  xitemcode           String                    @db.VarChar(20)
+  xbatch              Int
+  xlesson             Int
+  xdate               DateTime?                 @db.Date
+  xyoutube_link       String                    @db.VarChar(300)
+  xyoutube_embed_link String                    @db.VarChar(300)
+  zactive             extra_class_video_zactive @default(ACTIVE)
+  batch               batch                     @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_extra_class_video")
+  lesson              lesson                    @relation(fields: [xlesson], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_extra_class_video")
+  seitem              seitem                    @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_extra_class_video")
+
+  @@index([bizid], map: "bizid")
+  @@index([xlesson], map: "fk_lesson_extra_class_video")
+  @@index([bizid, xitemcode], map: "fk_seitem_extra_class_video")
+  @@index([xbatch, xlesson], map: "xbatch")
+  @@index([xitemcode], map: "xitemcode")
+}
+
+model free_seminar {
+  xsl              Int                  @id @default(autoincrement())
+  ztime            DateTime             @default(now()) @db.Timestamp(0)
+  zemail           String               @db.VarChar(150)
+  bizid            Int
+  xitemcode        String               @db.VarChar(50)
+  xdate            DateTime             @db.Date
+  xtime            DateTime             @db.Time(0)
+  xplatform        String               @db.VarChar(100)
+  zactive          free_seminar_zactive @default(ACTIVE)
+  seitem           seitem               @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_free_seminar")
+  free_seminar_reg free_seminar_reg[]
+
+  @@index([bizid], map: "bizid")
+  @@index([bizid, xitemcode], map: "fk_seitem_free_seminar")
+  @@index([xitemcode], map: "xitemcode")
+}
+
+model free_seminar_reg {
+  xsl          Int          @id @default(autoincrement())
+  ztime        DateTime     @default(now()) @db.Timestamp(0)
+  zemail       String       @db.VarChar(150)
+  bizid        Int
+  xdate        DateTime     @db.Date
+  xseminar_id  Int
+  xitemcode    String       @db.VarChar(50)
+  xname        String       @db.VarChar(200)
+  xmobile      String       @db.VarChar(15)
+  xemail       String       @db.VarChar(150)
+  xaddress     String       @db.VarChar(500)
+  free_seminar free_seminar @relation(fields: [xseminar_id], references: [xsl], onUpdate: Restrict, map: "fk_free_seminar_free_seminar_reg")
+  seitem       seitem       @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_free_seminar_reg")
+
+  @@unique([bizid, xseminar_id, xmobile], map: "bizid")
+  @@index([xseminar_id], map: "fk_free_seminar_free_seminar_reg")
+  @@index([bizid, xitemcode], map: "fk_seitem_free_seminar_reg")
+  @@index([xitemcode], map: "xitemcode")
+}
+
+model homework_questions {
+  xquesid         Int               @unique(map: "xquesid") @default(autoincrement())
+  bizid           Int               @default(100)
+  ztime           DateTime          @default(now()) @db.Timestamp(0)
+  zemail          String            @db.VarChar(100)
+  zutime          DateTime?         @db.DateTime(0)
+  xemail          String?           @db.VarChar(150)
+  xitemcode       String            @db.VarChar(50)
+  xbatch          Int
+  xtitle          String?           @db.VarChar(200)
+  xdescription    String            @db.VarChar(2000)
+  xdate           DateTime          @db.Date
+  xduedate        DateTime          @db.Date
+  xmarks          Float             @default(0)
+  xfile_name      String?           @db.VarChar(500)
+  batch           batch             @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_homework_questions")
+  seitem          seitem            @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_homework_questions")
+  homework_submit homework_submit[]
+
+  @@index([bizid, xitemcode, xbatch], map: "bizid")
+  @@index([xbatch], map: "fk_batch_homework_questions")
+}
+
+model homework_submit {
+  xsl                Int                @unique(map: "xsl") @default(autoincrement())
+  bizid              Int
+  ztime              DateTime           @default(now()) @db.Timestamp(0)
+  zemail             String             @db.VarChar(100)
+  zutime             DateTime?          @db.DateTime(0)
+  xemail             String?            @db.VarChar(100)
+  xquesid            Int
+  xdate              DateTime?          @db.Date
+  xstudent           Int
+  xitemcode          String             @db.VarChar(50)
+  xbatch             Int
+  xdescription       String             @db.VarChar(3000)
+  xmarks             Float              @default(0)
+  xfile_name         String?            @db.VarChar(500)
+  batch              batch              @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_hw_submit")
+  edustudent         edustudent         @relation(fields: [xstudent], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_hw_submit")
+  homework_questions homework_questions @relation(fields: [xquesid], references: [xquesid], onUpdate: Restrict, map: "fk_hw_questions_hw_submit")
+  seitem             seitem             @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_hw_submit")
+
+  @@id([bizid, xquesid, xstudent])
+  @@index([bizid, xstudent, xitemcode, xbatch], map: "bizid")
+  @@index([xbatch], map: "fk_batch_hw_submit")
+  @@index([xstudent], map: "fk_edustudent_hw_submit")
+  @@index([xquesid], map: "fk_hw_questions_hw_submit")
+  @@index([bizid, xitemcode], map: "fk_seitem_hw_submit")
+}
+
+model job_applicants {
+  id              Int     @id @default(autoincrement())
+  bizid           Int
+  name            String  @db.VarChar(150)
+  email           String  @db.VarChar(150)
+  mobile          String  @db.VarChar(20)
+  present_address String? @db.MediumText
+  job_post        String  @db.VarChar(200)
+}
+
+model lesson {
+  xlesson                 Int                       @id @default(autoincrement())
+  ztime                   DateTime                  @default(now()) @db.Timestamp(0)
+  bizid                   Int
+  xitemcode               String                    @db.VarChar(50)
+  xserial                 Int
+  xdesc                   String                    @db.VarChar(250)
+  xcontent                String?                   @db.MediumText
+  xvideolink              String?                   @db.VarChar(250)
+  is_free                 Int                       @default(0)
+  is_lock                 Int
+  classdet                classdet[]
+  eduexammst              eduexammst[]
+  exam_results            exam_results[]
+  examquestions           examquestions[]
+  extra_class_video       extra_class_video[]
+  seitem                  seitem                    @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_lesson")
+  quiz_questions          quiz_questions[]
+  quiz_results            quiz_results[]
+  quizzes                 quizzes[]
+  resources               resources[]
+  student_recorded_videos student_recorded_videos[]
+
+  @@unique([bizid, xitemcode, xserial], map: "bizid_2")
+  @@index([bizid, xitemcode], map: "bizid")
+}
+
+model marketplace_video {
+  xsl                 Int                       @id @default(autoincrement())
+  ztime               DateTime                  @default(now()) @db.Timestamp(0)
+  zemail              String                    @db.VarChar(150)
+  bizid               Int
+  xitemcode           String                    @db.VarChar(50)
+  xdate               DateTime?                 @db.Date
+  xyoutube_link       String                    @db.VarChar(300)
+  xyoutube_embed_link String                    @db.VarChar(300)
+  zactive             marketplace_video_zactive @default(ACTIVE)
+  seitem              seitem                    @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_marketplace_video")
+
+  @@index([bizid], map: "bizid")
+  @@index([bizid, xitemcode], map: "fk_seitem_marketplace_video")
+  @@index([xitemcode], map: "xitemcode")
+}
+
+model monitors {
+  xsl          Int       @id @default(autoincrement())
+  ztime        DateTime? @default(now()) @db.Timestamp(0)
+  bizid        Int
+  zemail       String    @db.VarChar(150)
+  xemp         String    @db.VarChar(20)
+  xidlist      String?   @db.VarChar(200)
+  xmonitortype String?   @db.VarChar(200)
+
+  @@index([bizid, xemp], map: "index_bizid_xempid")
+}
+
+model notice {
+  xsl          Int       @id @default(autoincrement())
+  bizid        Int
+  ztime        DateTime  @default(now()) @db.Timestamp(0)
+  zemail       String?   @db.VarChar(100)
+  zutime       DateTime? @db.DateTime(0)
+  xemail       String?   @db.VarChar(100)
+  xdate        DateTime? @db.Date
+  xtime        DateTime? @db.Time(0)
+  xitemcode    String    @db.VarChar(50)
+  xbatch       Int
+  xtitle       String    @db.VarChar(200)
+  xdescription String    @db.VarChar(5000)
+  zactive      Int       @default(1)
+  batch        batch     @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_notice")
+  seitem       seitem    @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_notice")
+
+  @@index([bizid, xitemcode, xbatch], map: "bizid")
+  @@index([xbatch], map: "fk_batch_notice")
+}
+
+model pausers {
+  xusersl       Int       @unique(map: "xusersl") @default(autoincrement()) @db.UnsignedInt
+  ztime         DateTime  @default(now()) @db.Timestamp(0)
+  zutime        DateTime? @db.Timestamp(0)
+  xemail        String?   @db.VarChar(100)
+  bizid         Int
+  xuserrow      Int       @default(0)
+  zemail        String    @db.VarChar(150)
+  zpassword     String?   @db.VarChar(256)
+  zrole         String    @default("") @db.VarChar(100)
+  xbranch       String?   @db.VarChar(100)
+  zactive       Int       @default(1)
+  zuserfullname String?   @db.VarChar(100)
+  zusermobile   String?   @db.VarChar(17)
+  zuseradd      String?   @db.VarChar(100)
+  zaltemail     String?   @db.VarChar(100)
+  zcomments     String?   @db.VarChar(250)
+  xrecflag      String?   @default("Live") @db.VarChar(10)
+  token         String?   @default("123456") @db.VarChar(20)
+
+  @@id([bizid, zemail])
+  @@index([zrole], map: "index_pausers_zrole")
+}
+
+model quiz_questions {
+  xsl       Int      @id @default(autoincrement())
+  ztime     DateTime @default(now()) @db.Timestamp(0)
+  zemail    String   @db.VarChar(100)
+  bizid     Int
+  xquizsl   Int
+  xitemcode String   @db.VarChar(50)
+  xlesson   Int
+  xset      String   @db.VarChar(5)
+  xtitle    String   @db.Text
+  xoptions  String   @db.Text
+  xmarks    Float    @default(0)
+  xanswer   Int
+  xstatus   Int      @default(1)
+  lesson    lesson   @relation(fields: [xlesson], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_quiz_questions")
+  quizzes   quizzes  @relation(fields: [xquizsl], references: [xsl], onUpdate: Restrict, map: "fk_quizzes_quiz_questions")
+  seitem    seitem   @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_quiz_questions")
+
+  @@index([bizid, xquizsl, xitemcode, xlesson], map: "bizid")
+  @@index([xlesson], map: "fk_lesson_quiz_questions")
+  @@index([xquizsl], map: "fk_quizzes_quiz_questions")
+  @@index([bizid, xitemcode], map: "fk_seitem_quiz_questions")
+}
+
+model quiz_results {
+  xsl                Int        @id @default(autoincrement())
+  ztime              DateTime   @default(now()) @db.Timestamp(0)
+  zemail             String     @db.VarChar(100)
+  bizid              Int
+  xquizsl            Int
+  xstudent           Int
+  xitemcode          String     @db.VarChar(50)
+  xlesson            Int
+  xset               String     @db.VarChar(5)
+  xresults           String     @db.Text
+  xtotal_exam_mark   Float      @default(0)
+  xtotal_correct_ans Float      @default(0)
+  xmarks             Float      @default(0)
+  xquiz_type         String     @db.VarChar(10)
+  xstatus            Int        @default(1)
+  edustudent         edustudent @relation(fields: [xstudent], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_quiz_results")
+  lesson             lesson     @relation(fields: [xlesson], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_quiz_results")
+  quizzes            quizzes    @relation(fields: [xquizsl], references: [xsl], onUpdate: Restrict, map: "fk_quizzes_quiz_results")
+  seitem             seitem     @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_quiz_results")
+
+  @@index([bizid, xquizsl, xstudent, xitemcode, xlesson], map: "bizid")
+  @@index([xstudent], map: "fk_edustudent_quiz_results")
+  @@index([xlesson], map: "fk_lesson_quiz_results")
+  @@index([xquizsl], map: "fk_quizzes_quiz_results")
+  @@index([bizid, xitemcode], map: "fk_seitem_quiz_results")
+}
+
+model quizzes {
+  xsl            Int              @id @default(autoincrement())
+  ztime          DateTime         @default(now()) @db.Timestamp(0)
+  zemail         String           @db.VarChar(100)
+  bizid          Int
+  xdate          DateTime         @db.Date
+  xitemcode      String           @db.VarChar(50)
+  xlesson        Int
+  xtopics        String           @db.VarChar(250)
+  xset           String           @db.VarChar(5)
+  xquiz_mark     Float            @default(0)
+  xpass_mark     Float            @default(0)
+  xquiz_type     String           @db.VarChar(10)
+  xquiz_attempt  Int
+  xquiz_time     String           @db.VarChar(10)
+  xstatus        Int              @default(1)
+  quiz_questions quiz_questions[]
+  quiz_results   quiz_results[]
+  lesson         lesson           @relation(fields: [xlesson], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_quizzes")
+  seitem         seitem           @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_quizzes")
+
+  @@unique([bizid, xlesson, xset], map: "bizid")
+  @@index([xlesson], map: "fk_lesson_quizzes")
+  @@index([bizid, xitemcode], map: "fk_seitem_quizzes")
+  @@index([xitemcode], map: "xitemcode")
+}
+
+model resources {
+  xsl       Int      @id @default(autoincrement())
+  ztime     DateTime @default(now()) @db.Timestamp(0)
+  zemail    String   @db.VarChar(100)
+  bizid     Int
+  xlesson   Int
+  xitemcode String   @db.VarChar(50)
+  xtitle    String   @db.Text
+  xfile     String   @db.VarChar(250)
+  xstatus   Int      @default(1)
+  lesson    lesson   @relation(fields: [xlesson], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_resources")
+
+  @@index([bizid, xlesson], map: "bizid")
+  @@index([xlesson], map: "fk_lesson_resources")
+}
+
+model student_recorded_videos {
+  xsl              Int        @id @default(autoincrement())
+  ztime            DateTime   @default(now()) @db.Timestamp(0)
+  zemail           String     @db.VarChar(100)
+  bizid            Int
+  xstudent         Int
+  xitemcode        String     @db.VarChar(50)
+  xserial          Int
+  xlesson          Int
+  xbatch           Int?
+  xprev_watch_time String     @db.VarChar(10)
+  xwatch_time      String     @db.VarChar(10)
+  is_free          Int
+  is_lock          Int
+  has_live_class   Int        @default(0)
+  is_attend_class  String?    @db.VarChar(5)
+  prev_passed_quiz Int        @default(0)
+  has_passed_quiz  Int        @default(0)
+  xstatus          Int        @default(1)
+  batch            batch?     @relation(fields: [xbatch], references: [xbatch], onDelete: NoAction, onUpdate: NoAction, map: "fk_batch_recorded_videos")
+  edustudent       edustudent @relation(fields: [xstudent], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_recorded_videos")
+  lesson           lesson     @relation(fields: [xlesson], references: [xlesson], onUpdate: Restrict, map: "fk_lesson_recorded_videos")
+  seitem           seitem     @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_recorded_videos")
+
+  @@unique([bizid, xstudent, xlesson], map: "bizid")
+  @@index([xstudent], map: "fk_edustudent_recorded_videos")
+  @@index([xlesson], map: "fk_lesson_recorded_videos")
+  @@index([bizid, xitemcode], map: "fk_seitem_recorded_videos")
+  @@index([xbatch], map: "xbatch")
+  @@index([xitemcode], map: "xitemcode")
+}
+
+model sales_activity {
+  xactid         Int       @id @default(autoincrement()) @db.UnsignedInt
+  ztime          DateTime  @default(now()) @db.Timestamp(0)
+  xdate          DateTime  @default(now()) @db.DateTime(0)
+  xstarttime     String?   @db.VarChar(45)
+  bizid          Int
+  xemail         String?   @db.VarChar(100)
+  xlead          String    @db.VarChar(100)
+  xorg           String?   @db.VarChar(50)
+  xleadaddress   String?   @db.VarChar(160)
+  xcontact       String?   @db.VarChar(50)
+  xmobile        String?   @db.VarChar(14)
+  xemp           String    @db.VarChar(50)
+  xinteractionby String?   @db.VarChar(100)
+  xusername      String    @db.VarChar(100)
+  xactivitytype  String    @db.VarChar(100)
+  xsubject       String    @db.VarChar(100)
+  xitemid        Int?
+  xitemcode      String?   @db.VarChar(45)
+  xitemdesc      String?   @db.VarChar(150)
+  xsuper0        Int?
+  xsuper1        Int?
+  xsuper2        Int?
+  xsuper3        Int?
+  xsuper4        Int?
+  xsuper5        Int?
+  xsuper6        Int?
+  xsuper7        Int?
+  xsuper8        Int?
+  xsuper9        Int?
+  xnextdate      DateTime? @db.DateTime(0)
+  xstatus        String?   @db.VarChar(45)
+  xnote          String?   @db.VarChar(500)
+  xunqid         String?   @db.VarChar(45)
+
+  @@unique([bizid, xunqid], map: "unq_bizid_xunqid")
+  @@index([bizid, xlead], map: "indx_bizid_lead")
+  @@index([bizid, xorg], map: "indx_bizid_org")
+  @@index([bizid, xsuper0], map: "indx_bizid_super0")
+  @@index([bizid, xsuper1], map: "indx_bizid_super1")
+  @@index([bizid, xsuper2], map: "indx_bizid_super2")
+  @@index([bizid, xsuper3], map: "indx_bizid_super3")
+  @@index([bizid, xsuper4], map: "indx_bizid_super4")
+  @@index([bizid, xsuper5], map: "indx_bizid_super5")
+  @@index([bizid, xsuper6], map: "indx_bizid_super6")
+}
+
+model salesdt {
+  xsellsdtid  Int         @id @default(autoincrement())
+  xsellsid    Int?
+  xtxntime    DateTime    @default(now()) @db.Timestamp(0)
+  xdate       DateTime    @db.Date
+  bizid       Int
+  xinvoicenum String      @db.VarChar(45)
+  xcus        Int
+  xorg        String      @db.VarChar(250)
+  xmobile     String?     @db.VarChar(45)
+  xaddress    String?     @db.VarChar(250)
+  xemail      String?     @db.VarChar(250)
+  xitemid     Int
+  xitemcode   String      @db.VarChar(45)
+  xitemdesc   String      @db.VarChar(150)
+  xcat        String?     @db.VarChar(45)
+  xrate       Decimal     @default(0.000000) @db.Decimal(18, 6)
+  xqty        Decimal     @default(0.000000) @db.Decimal(10, 6)
+  xunit       String      @db.VarChar(100)
+  xdisc       Decimal     @default(0.000000) @db.Decimal(10, 6)
+  xvatpct     Decimal     @default(0.000000) @db.Decimal(10, 6)
+  xempid      Int
+  xemp        String      @db.VarChar(45)
+  xempname    String      @db.VarChar(150)
+  xempdesig   String      @db.VarChar(100)
+  xsuper0     Int?
+  xsuper1     Int?
+  xsuper2     Int?
+  xsuper3     Int?
+  xsuper4     Int?
+  xsuper5     Int?
+  xsuper6     Int?
+  xsuper7     Int?
+  xsuper8     Int?
+  xsuper9     Int?
+  xstatus     String      @default("Open") @db.VarChar(45)
+  xusername   String?     @db.VarChar(100)
+  xunqid      String      @db.VarChar(45)
+  xyear       Int?
+  xper        Int?
+  xsbemp1     String?     @db.VarChar(100)
+  xsbemppct1  Decimal?    @default(0.00) @db.Decimal(5, 2)
+  xsbemp2     String?     @db.VarChar(100)
+  xsbemppct2  Decimal?    @default(0.00) @db.Decimal(5, 2)
+  xsbemp3     String?     @db.VarChar(100)
+  xsbemppct3  Decimal?    @default(0.00) @db.Decimal(5, 2)
+  xsbemp4     String?     @db.VarChar(100)
+  xsbemppct4  Decimal?    @default(0.00) @db.Decimal(5, 2)
+  xsbemp5     String?     @db.VarChar(100)
+  xsbemppct5  Decimal?    @default(0.00) @db.Decimal(5, 2)
+  xsalamt0    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt1    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt2    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt3    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt4    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt5    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt6    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt7    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt8    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xsalamt9    Decimal     @default(0.00) @db.Decimal(10, 2)
+  xbonus0     Decimal     @default(0.00) @db.Decimal(10, 2)
+  xbonus1     Decimal     @default(0.00) @db.Decimal(10, 2)
+  xbonus2     Decimal     @default(0.00) @db.Decimal(10, 2)
+  xbonus3     Decimal     @default(0.00) @db.Decimal(10, 2)
+  xbonus4     Decimal?    @default(0.00) @db.Decimal(10, 2)
+  xbonus5     Decimal?    @default(0.00) @db.Decimal(10, 2)
+  xbonus6     Decimal?    @default(0.00) @db.Decimal(10, 2)
+  xbonus7     Decimal?    @default(0.00) @db.Decimal(10, 2)
+  xbonus8     Decimal?    @default(0.00) @db.Decimal(10, 2)
+  xbonus9     Decimal?    @default(0.00) @db.Decimal(10, 2)
+  xpflag      Int?        @default(0)
+  student     edustudent? @relation(fields: [xcus], references: [xstudent])
+
+  @@unique([bizid, xcus, xitemcode], map: "unq_bizid_cus_itemcode")
+  @@unique([bizid, xsellsid, xitemcode], map: "unq_bizid_invoice_itemcode")
+  @@unique([bizid, xinvoicenum, xunqid], map: "unq_bizid_invoice_xunqid")
+  @@index([bizid, xemp], map: "indx_bizid_emp")
+  @@index([bizid, xempid], map: "indx_bizid_empid")
+  @@index([bizid, xsuper0], map: "indx_bizid_super0")
+  @@index([bizid, xsuper1], map: "indx_bizid_super1")
+  @@index([bizid, xsuper2], map: "indx_bizid_super2")
+  @@index([bizid, xsuper3], map: "indx_bizid_super3")
+  @@index([bizid, xsuper4], map: "indx_bizid_super4")
+  @@index([bizid, xsuper5], map: "indx_bizid_super5")
+  @@index([bizid, xsuper6], map: "indx_bizid_super6")
+  @@index([bizid, xyear, xper], map: "indx_bizid_year_per")
+  @@index([xpflag], map: "indx_plag")
+}
+
+model saleslead {
+  xleadid            Int       @id @default(autoincrement()) @db.UnsignedInt
+  ztime              DateTime  @default(now()) @db.Timestamp(0)
+  zutime             DateTime? @db.DateTime(0)
+  bizid              Int
+  xemail             String?   @db.VarChar(100)
+  xlead              String    @db.VarChar(100)
+  xorg               String?   @db.VarChar(50)
+  xaddress1          String?   @db.VarChar(160)
+  xaddress2          String?   @db.VarChar(160)
+  xcity              String?   @db.VarChar(50)
+  xstate             String?   @db.VarChar(50)
+  xcountry           String?   @db.VarChar(50)
+  xcontact           String?   @db.VarChar(50)
+  xcontactdesig      String?   @db.VarChar(100)
+  xcontactmobile     String?   @db.VarChar(45)
+  xinfluential       String?   @db.VarChar(100)
+  xinfluentialmobile String?   @db.VarChar(45)
+  xphone             String?   @db.VarChar(20)
+  xmobile            String?   @db.VarChar(14)
+  xnid               String?   @db.VarChar(20)
+  xcustype           String?   @db.VarChar(50)
+  xempclosed         String?   @db.VarChar(20)
+  xemp               String    @db.VarChar(50)
+  zactive            Int?
+  xusername          String    @db.VarChar(100)
+  xrem               String?   @db.VarChar(2000)
+  xprobablity        Int       @default(0) @db.SmallInt
+  xitemid            Int?
+  xitemcode          String?   @db.VarChar(45)
+  xitemdesc          String?   @db.VarChar(100)
+  xbudget            Decimal?  @db.Decimal(10, 2)
+  xsuper0            Int?
+  xsuper1            Int?
+  xsuper2            Int?
+  xsuper3            Int?
+  xsuper4            Int?
+  xsuper5            Int?
+  xsuper6            Int?
+  xsuper7            Int?
+  xsuper8            Int?
+  xsuper9            Int?
+  xstatus            String    @db.VarChar(45)
+  xid                Int
+  xunqid             String    @db.VarChar(45)
+
+  @@unique([bizid, xlead], map: "unq_bizid_lead")
+  @@unique([bizid, xunqid], map: "unq_bizid_unqid")
+  @@unique([bizid, xid], map: "unq_bizid_xid")
+  @@index([bizid, xorg], map: "index_bizid_org")
+  @@index([bizid, xmobile], map: "indx_bizid_mobile")
+  @@index([bizid, xsuper0], map: "indx_bizid_super0")
+  @@index([bizid, xsuper1], map: "indx_bizid_super1")
+  @@index([bizid, xsuper2], map: "indx_bizid_super2")
+  @@index([bizid, xsuper3], map: "indx_bizid_super3")
+  @@index([bizid, xsuper4], map: "indx_bizid_super4")
+  @@index([bizid, xsuper5], map: "indx_bizid_super5")
+  @@index([bizid, xsuper6], map: "indx_bizid_super6")
+}
+
+model salesmst {
+  xsellsid    Int      @id @default(autoincrement())
+  xtxntime    DateTime @default(now()) @db.Timestamp(0)
+  xdate       DateTime @db.Date
+  bizid       Int
+  xinvoicenum String   @db.VarChar(45)
+  xcus        String   @db.VarChar(45)
+  xorg        String   @db.VarChar(250)
+  xmobile     String?  @db.VarChar(45)
+  xaddress    String?  @db.VarChar(250)
+  xemail      String?  @db.VarChar(250)
+  xempid      Int?
+  xemp        String   @db.VarChar(45)
+  xempname    String   @db.VarChar(150)
+  xempdesig   String   @db.VarChar(100)
+  xsuper0     Int?
+  xsuper1     Int?
+  xsuper2     Int?
+  xsuper3     Int?
+  xsuper4     Int?
+  xsuper5     Int?
+  xsuper6     Int?
+  xsuper7     Int?
+  xsuper8     Int?
+  xsuper9     Int?
+  xstatus     String   @default("Open") @db.VarChar(45)
+  xusername   String?  @db.VarChar(100)
+  xdisc       Decimal? @default(0.000000) @db.Decimal(10, 6)
+  xyear       Int?
+  xper        Int?
+
+  @@unique([bizid, xinvoicenum], map: "unq_bizid_invoice")
+  @@index([bizid, xcus], map: "indx_bizid_cus")
+  @@index([bizid, xmobile], map: "indx_bizid_cusmobile")
+  @@index([bizid, xemp], map: "indx_bizid_emp")
+  @@index([xempid], map: "indx_bizid_empid")
+  @@index([bizid, xstatus], map: "indx_bizid_status")
+  @@index([bizid, xsuper0], map: "indx_bizid_super0")
+  @@index([bizid, xsuper1], map: "indx_bizid_super1")
+  @@index([bizid, xsuper2], map: "indx_bizid_super2")
+  @@index([bizid, xsuper3], map: "indx_bizid_super3")
+  @@index([bizid, xsuper4], map: "indx_bizid_super4")
+  @@index([bizid, xsuper5], map: "indx_bizid_super5")
+  @@index([bizid, xsuper6], map: "indx_bizid_super6")
+  @@index([bizid, xyear, xper], map: "indx_bizid_year_per")
+}
+
+model salestarget {
+  xsl            Int      @id @default(autoincrement())
+  xtxntime       DateTime @default(now()) @db.Timestamp(0)
+  bizid          Int
+  xyear          Int
+  xitemid        Int
+  xitemdesc      String   @db.VarChar(150)
+  xempid         Int?
+  xemp           String   @db.VarChar(45)
+  xfullname      String   @db.VarChar(150)
+  xupemp         String   @db.VarChar(45)
+  xupdesig       String   @db.VarChar(100)
+  xdesig         String   @db.VarChar(100)
+  xitemcode      String?  @db.VarChar(45)
+  xsuper0        Int?
+  xsuper1        Int?
+  xsuper2        Int?
+  xsuper3        Int?
+  xsuper4        Int?
+  xsuper5        Int?
+  xsuper6        Int?
+  xsuper7        Int?
+  xsuper8        Int?
+  xsuper9        Int?
+  xstatus        String   @default("Open") @db.VarChar(45)
+  xusername      String?  @db.VarChar(100)
+  xtargetqty1    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt1    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty1  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt1  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty2    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt2    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty2  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt2  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty3    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt3    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty3  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt3  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty4    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt4    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty4  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt4  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty5    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt5    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty5  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt5  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty6    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt6    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty6  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt6  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty7    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt7    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty7  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt7  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty8    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt8    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty8  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt8  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty9    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt9    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty9  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt9  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty10   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt10   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty10 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt10 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty11   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt11   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty11 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt11 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetqty12   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargetamt12   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedqty12 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachievedamt12 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct1    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct1  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct2    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct2  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct3    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct3  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct4    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct4  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct5    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct5  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct6    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct6  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct7    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct7  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct8    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct8  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct9    Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct9  Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct10   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct10 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct11   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct11 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachqtypct12   Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xachpricepct12 Decimal? @default(0.000000) @db.Decimal(18, 6)
+  xtargettype    String   @db.VarChar(45)
+
+  @@unique([bizid, xemp, xyear], map: "unq_bizid_emp_year")
+  @@index([bizid, xemp, xyear], map: "indx_bizid_emp")
+  @@index([bizid, xempid, xyear], map: "indx_bizid_empid")
+  @@index([bizid, xsuper0, xyear], map: "indx_bizid_super0")
+  @@index([bizid, xyear, xsuper1], map: "indx_bizid_super1")
+  @@index([bizid, xyear, xsuper2], map: "indx_bizid_super2")
+  @@index([bizid, xyear, xsuper4], map: "indx_bizid_super4")
+  @@index([bizid, xyear, xsuper5], map: "indx_bizid_super5")
+  @@index([bizid, xyear, xsuper6], map: "indx_bizid_super6")
+  @@index([bizid, xupemp], map: "indx_bizid_upemp")
+  @@index([bizid, xupemp, xyear], map: "indx_bizid_upemp_year")
+}
+
+model secus {
+  xcusid       Int       @id @default(autoincrement()) @db.UnsignedInt
+  ztime        DateTime  @default(now()) @db.Timestamp(0)
+  zutime       DateTime? @db.DateTime(0)
+  bizid        Int
+  xemail       String?   @db.VarChar(100)
+  xcus         String    @db.VarChar(100)
+  xshort       String?   @db.VarChar(20)
+  xorg         String?   @db.VarChar(50)
+  xaddress1    String?   @db.VarChar(160)
+  xaddress2    String?   @db.VarChar(160)
+  xcity        String?   @db.VarChar(50)
+  xstate       String?   @db.VarChar(50)
+  xcountry     String?   @db.VarChar(50)
+  xcontact     String?   @db.VarChar(50)
+  xphone       String?   @db.VarChar(20)
+  xmobile      String?   @db.VarChar(14)
+  xnid         String?   @db.VarChar(20)
+  xtaxno       String?   @db.VarChar(20)
+  xtaxscope    String?   @db.VarChar(100)
+  xgcus        String?   @db.VarChar(50)
+  xcustype     String?   @db.VarChar(50)
+  xempclosed   String?   @db.VarChar(20)
+  xdiscountpct Float?
+  xemp         String    @db.VarChar(50)
+  xcreditlimit Float?
+  zactive      Int?
+  xusername    String    @db.VarChar(100)
+
+  @@unique([bizid, xcus], map: "unq_bizid_cus")
+}
+
+model seincentivesetup {
+  xincid     Int      @id @default(autoincrement()) @db.UnsignedInt
+  ztime      DateTime @default(now()) @db.Timestamp(0)
+  bizid      Int
+  xdesig     String   @db.VarChar(100)
+  xlevel     Int
+  xitemid    Int?
+  xitemcode  String?  @db.VarChar(45)
+  xitemdesc  String?  @db.VarChar(100)
+  xstatus    String   @db.VarChar(45)
+  xincentive Decimal? @default(0.000000) @db.Decimal(10, 6)
+  xachpct    Decimal? @default(0.000000) @db.Decimal(10, 6)
+  xsb        Decimal? @default(0.000000) @db.Decimal(10, 6)
+  xroyalty   Decimal? @default(0.000000) @db.Decimal(10, 6)
+
+  @@unique([bizid, xdesig, xitemid], map: "unq_bizid_desig_itemid")
+}
+
+model seitem {
+  xitemid                 Int                       @id @default(autoincrement())
+  ztime                   DateTime                  @default(now()) @db.Timestamp(0)
+  bizid                   Int
+  xitemcode               String                    @db.VarChar(50)
+  xdesc                   String                    @db.VarChar(500)
+  xlongdesc               String                    @db.VarChar(1500)
+  xcat                    String                    @db.VarChar(50)
+  xtype                   String?                   @db.VarChar(50)
+  xbrand                  String?                   @db.VarChar(50)
+  ximage                  String?                   @db.VarChar(255)
+  ximage_details          String?                   @db.VarChar(255)
+  xgitem                  String?                   @db.VarChar(50)
+  xcitem                  String?                   @db.VarChar(50)
+  xsupport                String?                   @db.VarChar(1000)
+  xsup                    String?                   @db.VarChar(20)
+  xunitpur                String?                   @db.VarChar(20)
+  xunitsale               String?                   @db.VarChar(20)
+  xunitstk                String?                   @db.VarChar(20)
+  xconversionstk          Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xconversionsell         Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xmandatorybatch         String?                   @default("No") @db.VarChar(20)
+  xserialconf             String                    @default("None") @db.VarChar(20)
+  xtypestk                String                    @default("Stocking") @db.VarChar(20)
+  xreorder                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xcur                    String?                   @db.VarChar(9)
+  xpricepur               Decimal?                  @db.Decimal(10, 2)
+  xstdcost                Decimal?                  @default(0.00) @db.Decimal(10, 2)
+  xmrp                    Decimal?                  @db.Decimal(10, 2)
+  xstdprice               Decimal                   @db.Decimal(10, 2)
+  xstock                  Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xdisc                   Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xhscode                 String?                   @db.VarChar(50)
+  xweight                 Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xvatpct                 Decimal                   @default(0.00) @db.Decimal(10, 2)
+  zactive                 Int                       @default(1)
+  xfeature                String?                   @db.VarChar(1500)
+  ximages                 String?                   @db.VarChar(500)
+  xusername               String                    @db.VarChar(100)
+  xid                     Int
+  xsalamt0                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt1                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt2                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt3                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt4                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt5                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt6                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt7                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt8                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xsalamt9                Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xbonus0                 Decimal?                  @default(0.00) @db.Decimal(10, 2)
+  xbonus1                 Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xbonus2                 Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xbonus3                 Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xbonus4                 Decimal                   @default(0.00) @db.Decimal(10, 2)
+  xbonus5                 Decimal?                  @default(0.00) @db.Decimal(10, 2)
+  xbonus6                 Decimal?                  @default(0.00) @db.Decimal(10, 2)
+  xbonus7                 Decimal?                  @default(0.00) @db.Decimal(10, 2)
+  xbonus8                 Decimal?                  @default(0.00) @db.Decimal(10, 2)
+  xbonus9                 Decimal?                  @default(0.00) @db.Decimal(10, 2)
+  xvideo_link             String?                   @db.VarChar(200)
+  batch                   batch[]
+  certificate             certificate_request[]
+  batch_assign            batch_assign[]
+  class_schedule          class_schedule[]
+  classdet                classdet[]
+  course_contents         course_contents?
+  eduexammst              eduexammst[]
+  exam_results            exam_results[]
+  examquestions           examquestions[]
+  extra_class_video       extra_class_video[]
+  free_seminar            free_seminar[]
+  free_seminar_reg        free_seminar_reg[]
+  homework_questions      homework_questions[]
+  homework_submit         homework_submit[]
+  lesson                  lesson[]
+  marketplace_video       marketplace_video[]
+  notice                  notice[]
+  quiz_questions          quiz_questions[]
+  quiz_results            quiz_results[]
+  quizzes                 quizzes[]
+  stusms                  stusms[]
+  support_question        support_question[]
+  support_post            support_post[]
+  student_recorded_videos student_recorded_videos[]
+
+  @@unique([bizid, xitemcode], map: "unq_bizid_itemcode")
+  @@unique([bizid, xid], map: "unq_bizid_xid")
+  @@index([bizid, xcat], map: "indx_bizid_cat")
+  @@index([bizid, xdesc], map: "indx_bizid_desc")
+}
+
+model studymaterial {
+  xsl         Int      @id @default(autoincrement())
+  ztime       DateTime @default(now()) @db.Timestamp(0)
+  bizid       Int
+  zemail      String?  @db.VarChar(100)
+  xemail      String?  @db.VarChar(100)
+  xitemcode   String   @db.VarChar(50)
+  xbatch      Int
+  xlessonno   Int
+  xlessonname String   @db.VarChar(500)
+  xdate       DateTime @db.Date
+  xurl        String   @db.VarChar(1000)
+  xemburl     String   @db.VarChar(1000)
+
+  @@index([bizid, xitemcode, xbatch, xlessonno], map: "bizid")
+}
+
+model stusms {
+  xsl       Int       @id @default(autoincrement())
+  bizid     Int
+  ztime     DateTime  @default(now()) @db.Timestamp(0)
+  zemail    String    @db.VarChar(100)
+  xemail    String?   @db.VarChar(100)
+  zutime    DateTime? @db.DateTime(0)
+  xtime     DateTime  @db.Time(0)
+  xdate     DateTime? @db.Date
+  xitemcode String    @db.VarChar(50)
+  xbatch    Int
+  xsms      String    @db.VarChar(1000)
+  xstatus   Int
+  batch     batch     @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_stusms")
+  seitem    seitem    @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_stusms")
+
+  @@index([bizid, xitemcode, xbatch], map: "bizid")
+  @@index([xbatch], map: "fk_batch_stusms")
+}
+
+model success_story {
+  xsl           Int                   @id @default(autoincrement())
+  ztime         DateTime              @default(now()) @db.Timestamp(0)
+  zemail        String                @db.VarChar(150)
+  bizid         Int
+  xdate         DateTime              @db.Date
+  xtitle        String                @db.VarChar(200)
+  xyoutube_link String                @db.VarChar(300)
+  ximage        String                @db.VarChar(500)
+  zactive       success_story_zactive @default(ACTIVE)
+
+  @@index([bizid], map: "bizid")
+}
+
+model support_answer {
+  xsl      Int       @unique(map: "xsl") @default(autoincrement())
+  bizid    Int
+  ztime    DateTime  @default(now()) @db.Timestamp(0)
+  zemail   String    @db.VarChar(20)
+  zutime   DateTime? @db.DateTime(0)
+  xemail   String?   @db.VarChar(100)
+  xquesid  Int
+  xdate    DateTime  @db.Date
+  xreplyid String    @db.VarChar(20)
+  xanswer  String?   @db.VarChar(3000)
+  xrating  String?   @db.VarChar(30)
+  xstatus  String?   @db.VarChar(100)
+}
+
+model support_question {
+  xquesid      Int        @id @default(autoincrement())
+  bizid        Int
+  ztime        DateTime   @default(now()) @db.Timestamp(0)
+  zemail       String?    @db.VarChar(100)
+  zutime       DateTime?  @db.DateTime(0)
+  xdate        DateTime?  @db.Date
+  xemail       String?    @db.VarChar(100)
+  xtime        DateTime   @db.Time(0)
+  xstudent     Int
+  xitemcode    String     @db.VarChar(50)
+  xbatch       Int
+  xtitle       String?    @db.VarChar(1000)
+  xdescription String?    @db.VarChar(3000)
+  xreply_by    String?    @db.VarChar(150)
+  xreply_time  DateTime?  @db.DateTime(0)
+  xanswer      String?    @db.VarChar(3000)
+  xstatus      String     @default("unsolved") @db.VarChar(20)
+  batch        batch      @relation(fields: [xbatch], references: [xbatch], onUpdate: Restrict, map: "fk_batch_support_question")
+  edustudent   edustudent @relation(fields: [xstudent], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_support_question")
+  seitem       seitem     @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_support_question")
+
+  @@index([bizid, xstudent, xitemcode, xbatch], map: "bizid")
+  @@index([xbatch], map: "fk_batch_support_question")
+  @@index([xstudent], map: "fk_edustudent_support_question")
+  @@index([bizid, xitemcode], map: "fk_seitem_support_question")
+}
+
+model temp_exam_result {
+  xsl         Int     @id @default(autoincrement())
+  bizid       Int
+  xcus        String  @db.VarChar(50)
+  xbatch      String? @db.VarChar(200)
+  xitemcode   String? @db.VarChar(200)
+  xlessonno   String? @db.VarChar(200)
+  xset        String? @db.VarChar(11)
+  exam_id     Int?
+  quescode    String  @db.VarChar(211)
+  q_id        Int
+  given_ans   String  @db.LongText
+  correct_ans String? @db.VarChar(200)
+  status      Int     @default(0)
+  q_mark      Int
+
+  @@unique([bizid, xcus, q_id], map: "bizid")
+}
+
+model test1 {
+  id      Int    @id @default(autoincrement())
+  user    String
+  balance Int
+}
+
+model test2 {
+  id    Int    @id @default(autoincrement())
+  xname String
+  sal   Int
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model thana_list {
+  xsl       Int      @id @default(autoincrement())
+  ztime     DateTime @default(now()) @db.Timestamp(0)
+  xdsitrict String   @db.VarChar(250)
+  xthana    String   @db.VarChar(250)
+
+  @@ignore
+}
+
+model totrep {
+  xsl       Int       @id @default(autoincrement())
+  ztime     DateTime? @default(now()) @db.Timestamp(0)
+  bizid     Int
+  zemail    String?   @db.VarChar(150)
+  xdate     DateTime  @default(now()) @db.Timestamp(0)
+  xempid    Int
+  xemp      String?   @db.VarChar(20)
+  xfullname String?   @db.VarChar(200)
+  xyear     Int
+  xper      Int
+  xamt      Decimal   @db.Decimal(18, 6)
+  xdoctype  String    @db.VarChar(145)
+  xdocnum   String?   @db.VarChar(145)
+  xtax      Decimal   @default(0.000) @db.Decimal(8, 3)
+  xdesig    String?   @db.VarChar(100)
+  xlevel    Int       @default(0)
+  xsign     Int       @default(1)
+  xbank     String?   @db.VarChar(145)
+  xbankacc  String?   @db.VarChar(145)
+  xbranch   String?   @db.VarChar(145)
+  xsmscode  String?   @db.VarChar(45)
+  xmobile   String?   @db.VarChar(45)
+  xemail    String?   @db.VarChar(145)
+  xsmsdate  String?   @db.VarChar(245)
+
+  @@index([bizid, xdoctype], map: "index_bizid_doctype")
+  @@index([bizid, xdate], map: "index_bizid_xdate")
+  @@index([bizid, xempid], map: "index_bizid_xempid")
+  @@index([bizid, xyear], map: "index_bizid_xyear")
+  @@index([bizid, xyear, xper], map: "index_bizid_xyear_xper")
+}
+
+model upcoming_batch {
+  xsl        Int                    @id @default(autoincrement())
+  ztime      DateTime               @default(now()) @db.Timestamp(0)
+  zemail     String                 @db.VarChar(150)
+  bizid      Int
+  xdate      DateTime               @db.Date
+  xbatchname String                 @db.VarChar(200)
+  ximage     String                 @db.VarChar(500)
+  zactive    upcoming_batch_zactive @default(ACTIVE)
+}
+
+model upcoming_events {
+  xsl     Int                     @id @default(autoincrement())
+  ztime   DateTime                @default(now()) @db.Timestamp(0)
+  zemail  String                  @db.VarChar(150)
+  bizid   Int
+  ximage  String                  @db.VarChar(500)
+  zactive upcoming_events_zactive
+}
+
+model zbusiness {
+  bizid       Int       @id @default(autoincrement())
+  ztime       DateTime? @default(now()) @db.Timestamp(0)
+  xcontact    String    @db.VarChar(250)
+  xorg        String    @db.VarChar(250)
+  xbranch     String    @db.VarChar(250)
+  xphone      String?   @db.VarChar(50)
+  xmobile     String    @db.VarChar(60)
+  xemail      String    @unique(map: "xemail_UNIQUE") @db.VarChar(250)
+  xaddress1   String    @db.VarChar(250)
+  xaddress2   String?   @db.VarChar(250)
+  xcountry    String?   @db.VarChar(45)
+  xstate      String?   @db.VarChar(100)
+  xcity       String?   @db.VarChar(100)
+  zactive     Int       @default(1)
+  xsmsapiurl  String?   @db.VarChar(1000)
+  xpromoemail String?   @db.VarChar(250)
+  xsmtphost   String?   @db.VarChar(250)
+  xport       Int?
+  xsmtpuser   String?   @db.VarChar(250)
+  xsmtppass   String?   @db.VarChar(45)
+
+  @@index([xorg], map: "indx_org")
+}
+
+model zcodes {
+  xcodeid   Int       @id @default(autoincrement())
+  bizid     Int
+  ztime     DateTime? @default(now()) @db.Timestamp(0)
+  xusername String    @db.VarChar(100)
+  xcodetype String?   @db.VarChar(150)
+  xcode     String    @db.VarChar(250)
+  xdepcode  String?   @db.VarChar(250)
+  xrem      String?   @db.VarChar(250)
+  zactive   Int       @default(1)
+
+  @@index([bizid, xcode], map: "indx_bizid_codes")
+  @@index([bizid, xcodetype], map: "indx_bizid_codetype")
+}
+
+model zlog {
+  xlogid    Int       @id @default(autoincrement())
+  ztime     DateTime? @default(now()) @db.Timestamp(0)
+  bizid     Int
+  xdoctype  String    @db.VarChar(200)
+  xdocnum   String    @db.VarChar(45)
+  xusername String    @db.VarChar(150)
+  xoptype   String    @db.VarChar(45)
+  xnote     String?   @db.VarChar(250)
+  xyear     Int
+  xper      Int
+
+  @@index([bizid, xdoctype], map: "index_bizid_doctype")
+  @@index([bizid, xdocnum], map: "indx_bizid_docnum")
+  @@index([bizid, xoptype], map: "indx_bizid_optype")
+  @@index([bizid, xper], map: "indx_bizid_per")
+  @@index([bizid, xusername], map: "indx_bizid_username")
+  @@index([bizid, xyear], map: "indx_bizid_year")
+}
+
+model zrole {
+  xroleid    Int       @id @default(autoincrement())
+  ztime      DateTime? @default(now()) @db.Timestamp(0)
+  bizid      Int
+  xcreatedby String    @db.VarChar(150)
+  xrole      String    @db.VarChar(100)
+  xroledt    String    @db.VarChar(5000)
+
+  @@unique([bizid, xrole], map: "unq_bizid_role")
+}
+
+model zuser {
+  xuserid      Int       @id @default(autoincrement())
+  ztime        DateTime? @default(now()) @db.Timestamp(0)
+  bizid        Int
+  xusername    String    @unique(map: "xusername_UNIQUE") @db.VarChar(100)
+  xpassword    String    @db.VarChar(256)
+  xfullname    String    @db.VarChar(250)
+  xusermobile  String?   @db.VarChar(45)
+  xuseremail   String?   @db.VarChar(250)
+  xorg         String    @db.VarChar(250)
+  xbranch      String    @db.VarChar(250)
+  zrole        String    @db.VarChar(50)
+  xaddress1    String    @db.VarChar(250)
+  xaddress2    String?   @db.VarChar(250)
+  xcountry     String?   @db.VarChar(45)
+  xstate       String?   @db.VarChar(100)
+  xcity        String?   @db.VarChar(100)
+  xip          String?   @db.VarChar(64)
+  xmac         String?   @db.VarChar(64)
+  xlic         String?   @db.VarChar(64)
+  xlicused     String?   @db.VarChar(64)
+  zactive      Int       @default(1)
+  xcreateduser String    @db.VarChar(100)
+  xunqid       String    @unique(map: "xunqid_UNIQUE") @db.VarChar(45)
+
+  @@unique([bizid, xusername], map: "unq_bizid_username")
+  @@index([bizid, xusername], map: "indx_bizid_username")
+}
+
+model blogmaster {
+  xsl       Int      @id @default(autoincrement())
+  bizid     Int      @default(101)
+  ztime     DateTime @default(now()) @db.Timestamp(0)
+  zemail    String   @db.VarChar(100)
+  xname     String   @db.VarChar(250)
+  xcategory String   @db.VarChar(100)
+  xtitle    String   @db.VarChar(500)
+  xblog     String   @db.VarChar(10000)
+  xreadnum  Int      @default(0)
+  xreview   Decimal  @default(0.00) @db.Decimal(5, 2)
+  xtype     String   @db.VarChar(20)
+  xstatus   String   @default("Pending") @db.VarChar(20)
+  ximage    String?  @db.VarChar(255)
+
+  @@index([xcategory], map: "xsubject")
+  @@index([xtitle], map: "xtitle")
+}
+
+model blogmaster_comment {
+  xsl      Int      @id @default(autoincrement())
+  bizid    Int
+  ztime    DateTime @default(now()) @db.Timestamp(0)
+  zemail   String   @db.VarChar(100)
+  xname    String?  @db.VarChar(250)
+  xblogsl  Int
+  xcomment String   @db.VarChar(5000)
+  xstatus  String   @default("Live") @db.VarChar(10)
+}
+
+model sms_log {
+  xsl       Int      @id @default(autoincrement())
+  ztime     DateTime @db.DateTime(0)
+  bizid     Int
+  xmobile   String   @db.VarChar(20)
+  xsms_body String   @db.VarChar(500)
+  xotp      String?  @db.VarChar(100)
+  xtype     String   @db.VarChar(20)
+  xstatus   Int      @default(1)
+  xip       String?  @db.VarChar(30)
+
+  @@index([xmobile], map: "xmobile")
+}
+
+model contents {
+  xsl          Int              @id @default(autoincrement())
+  ztime        DateTime         @default(now()) @db.Timestamp(0)
+  bizid        Int
+  zemail       String           @db.VarChar(150)
+  xtype        String           @db.VarChar(200)
+  xtitle       String           @db.VarChar(300)
+  xdescription String           @db.Text
+  ximage       String?          @db.VarChar(200)
+  xvideo_link  String?          @db.VarChar(200)
+  zactive      contents_zactive
+}
+
+model support_post {
+  xsl                  Int                    @id @default(autoincrement())
+  ztime                DateTime               @default(now()) @db.Timestamp(0)
+  bizid                Int
+  xstudent             Int
+  xitemcode            String                 @db.VarChar(50)
+  xsubject             String                 @db.VarChar(250)
+  xmessage             String                 @db.Text
+  xfile                String                 @db.VarChar(250)
+  xstatus              String                 @default("Pending") @db.VarChar(15)
+  xapproved_by         String?                @db.VarChar(150)
+  xapproved_time       DateTime?              @db.DateTime(0)
+  edustudent           edustudent             @relation(fields: [xstudent], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_support_post")
+  seitem               seitem                 @relation(fields: [bizid, xitemcode], references: [bizid, xitemcode], onUpdate: Restrict, map: "fk_seitem_support_post")
+  support_post_comment support_post_comment[]
+
+  @@index([bizid, xstudent, xitemcode], map: "bizid")
+  @@index([xstudent], map: "fk_edustudent_support_post")
+  @@index([bizid, xitemcode], map: "fk_seitem_support_post")
+}
+
+model support_post_comment {
+  xsl                Int          @id @default(autoincrement())
+  ztime              DateTime     @default(now()) @db.Timestamp(0)
+  bizid              Int
+  xpost_sl           Int
+  xreply_id          String       @db.VarChar(150)
+  xreply_by          String       @db.VarChar(20)
+  xreply_name        String       @db.VarChar(250)
+  xreply_designation String       @db.VarChar(150)
+  xcomment           String       @db.Text
+  xstatus            String       @default("Pending") @db.VarChar(15)
+  support_post       support_post @relation(fields: [xpost_sl], references: [xsl], onUpdate: Restrict, map: "fk_support_post_support_post_comment")
+
+  @@index([bizid], map: "bizid")
+  @@index([xpost_sl], map: "xpost_sl")
+}
+
+model support_live {
+  xsl               Int                 @id @default(autoincrement())
+  ztime             DateTime            @default(now()) @db.Timestamp(0)
+  bizid             Int
+  xteacher          Int
+  xtopic            String              @db.VarChar(250)
+  xjoinlink         String              @db.VarChar(250)
+  xhostid           String              @db.VarChar(50)
+  xpasscode         String              @db.VarChar(50)
+  xstart_time       DateTime?           @db.DateTime(0)
+  xend_time         DateTime?           @db.DateTime(0)
+  xstatus           String              @default("Live") @db.VarChar(10)
+  eduteacher        eduteacher          @relation(fields: [xteacher], references: [xteacher], onUpdate: Restrict, map: "fk_eduteacher_support_live")
+  support_live_join support_live_join[]
+
+  @@index([bizid, xteacher], map: "bizid")
+  @@index([xteacher], map: "fk_eduteacher_support_live")
+}
+
+model support_live_join {
+  xsl          Int          @id @default(autoincrement())
+  ztime        DateTime     @default(now()) @db.DateTime(0)
+  bizid        Int
+  xlive_sl     Int
+  xtopic       String       @db.VarChar(250)
+  xstudent     Int
+  xcomment     String?      @db.VarChar(500)
+  edustudent   edustudent   @relation(fields: [xstudent], references: [xstudent], onUpdate: Restrict, map: "fk_edustudent_support_live_join")
+  support_live support_live @relation(fields: [xlive_sl], references: [xsl], onUpdate: Restrict, map: "fk_support_live_support_live_join")
+
+  @@index([bizid, xlive_sl, xstudent], map: "bizid")
+  @@index([xstudent], map: "fk_edustudent_support_live_join")
+  @@index([xlive_sl], map: "fk_support_live_support_live_join")
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  xstudent  Int
+  action    String
+  entity    String?
+  entityId  String?
+  message   String?
+  level     String   @default("info")
+  createdAt DateTime @default(now())
+
+  @@index([xstudent])
+  @@index([level])
+  @@index([createdAt])
+}
+
+enum upcoming_events_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum upcoming_batch_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum free_seminar_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum marketplace_video_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum success_story_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum batch_assign_xstatus {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum extra_class_video_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum examquestions_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum eduexammst_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
+
+enum contents_zactive {
+  INACTIVE @map("0")
+  ACTIVE   @map("1")
+}
